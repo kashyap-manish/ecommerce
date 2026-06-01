@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { getProduct } from "../Redux/ActionCreators/ProductActionCreators";
+import { getProduct, getFakestoreProducts } from "../Redux/ActionCreators/ProductActionCreators";
 import { createCart, getCart } from "../Redux/ActionCreators/CartActionCreators";
 import { createWishlist, getWishlist } from "../Redux/ActionCreators/WishlistActionCreators";
 
@@ -25,6 +25,8 @@ export default function Product({ title, data }) {
       setProducts(data);
     } else if (ProductStateData.length) {
       setProducts(ProductStateData.filter((x) => x.active).slice(0, 8));
+    } else {
+      dispatch(getFakestoreProducts());
     }
   }, [ProductStateData.length, data]);
 
@@ -83,7 +85,7 @@ export default function Product({ title, data }) {
                 <div className="rounded position-relative fruite-item h-100">
                   <div className="fruite-img">
                     <img
-                      src={`${process.env.REACT_APP_SERVER}${item.pic?.[0]}`}
+                      src={item.isFakeStore ? item.pic?.[0] : `${process.env.REACT_APP_SERVER}${item.pic?.[0]}`}
                       className="img-fluid w-100 rounded-top"
                       style={{ height: "200px", objectFit: "cover" }}
                       alt={item.name}

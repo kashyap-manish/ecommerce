@@ -44,6 +44,7 @@ export default function CheckoutPage() {
       shipping,
       total,
       orderStatus: "Order is Placed",
+      status: "pending",
       paymentMode: form.paymentMode,
       paymentStatus: "Pending",
       date: new Date().toISOString(),

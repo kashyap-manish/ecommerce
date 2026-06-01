@@ -18,6 +18,7 @@ export default function Navbar() {
 
   const userId   = localStorage.getItem("userid");
   const username = localStorage.getItem("username");
+  const userRole = localStorage.getItem("userrole");
 
   const cartCount     = CartStateData.filter((x) => x.user === userId).length;
   const wishlistCount = WishlistStateData.filter((x) => x.user === userId).length;
@@ -120,7 +121,7 @@ export default function Navbar() {
                       { to: "/orders",  icon: "fa-box",        label: "My Orders" },
                       { to: "/wishlist",icon: "fa-heart",       label: "Wishlist" },
                       { to: "/update-profile", icon: "fa-user-edit", label: "Profile" },
-                      { to: "/admin",   icon: "fa-cog",         label: "Admin Panel" },
+                      ...(userRole === "admin" ? [{ to: "/admin", icon: "fa-cog", label: "Admin Panel" }] : []),
                     ].map(({ to, icon, label }) => (
                       <Link
                         key={to}

@@ -1,4 +1,4 @@
-import { CREATE_PRODUCT, DELETE_PRODUCT, GET_PRODUCT, UPDATE_PRODUCT } from "../Constant"
+import { CREATE_PRODUCT, DELETE_PRODUCT, GET_FAKESTORE_PRODUCTS, GET_PRODUCT, UPDATE_PRODUCT } from "../Constant"
 
 export function createProduct(data) {
     return {
@@ -10,6 +10,12 @@ export function createProduct(data) {
 export function getProduct() {
     return {
         type: GET_PRODUCT
+    }
+}
+
+export function getFakestoreProducts() {
+    return {
+        type: GET_FAKESTORE_PRODUCTS
     }
 }
 

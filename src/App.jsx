@@ -41,7 +41,12 @@ import UpdateProfile from "./Pages/UpdateProfile"
 import TermsAndConditions from './Pages/TermsAndConditions'
 import PrivacyPolicy from './Pages/PrivacyPolicy'
 import CategoryPage from './Pages/CategoryPage'
-import { useLocation } from 'react-router-dom'
+import { useLocation, Navigate } from 'react-router-dom'
+
+function AdminRoute({ children }) {
+  const role = localStorage.getItem("userrole");
+  return role === "admin" ? children : <Navigate to="/" replace />;
+}
 
 function Layout() {
   const { pathname } = useLocation()
@@ -72,26 +77,26 @@ function Layout() {
           <Route path="/update-profile" element={<UpdateProfile />} />
 
           {/* Admin Routes */}
-          <Route path="/admin" element={<AdminHome />} />
-          <Route path="/admin/maincategory" element={<AdminMainCategory />} />
-          <Route path="/admin/maincategory/create" element={<AdminCreateMainCategory />} />
-          <Route path="/admin/maincategory/update/:id" element={<AdminUpdateMainCategory />} />
-          <Route path="/admin/subcategory" element={<AdminSubCategory />} />
-          <Route path="/admin/subcategory/create" element={<AdminCreateSubCategory />} />
-          <Route path="/admin/subcategory/update/:id" element={<AdminUpdateSubCategory />} />
-          <Route path="/admin/brand" element={<AdminBrand />} />
-          <Route path="/admin/brand/create" element={<AdminCreateBrand />} />
-          <Route path="/admin/brand/update/:id" element={<AdminUpdateBrand />} />
-          <Route path="/admin/testimonials" element={<AdminTestimonial />} />
-          <Route path="/admin/testimonials/create" element={<AdminCreateTestimonial />} />
-          <Route path="/admin/testimonials/update/:id" element={<AdminUpdateTestimonial />} />
-          <Route path="/admin/product" element={<AdminProduct />} />
-          <Route path="/admin/product/create" element={<AdminCreateProduct />} />
-          <Route path="/admin/product/update/:id" element={<AdminUpdateProduct />} />
-          <Route path="/admin/trendytreverse" element={<AdminTrendyTreverse />} />
-          <Route path="/admin/user" element={<AdminUsers />} />
-          <Route path="/admin/checkouts" element={<AdminCheckouts />} />
-          <Route path="/admin/contactus" element={<AdminContactUs />} />
+          <Route path="/admin" element={<AdminRoute><AdminHome /></AdminRoute>} />
+          <Route path="/admin/maincategory" element={<AdminRoute><AdminMainCategory /></AdminRoute>} />
+          <Route path="/admin/maincategory/create" element={<AdminRoute><AdminCreateMainCategory /></AdminRoute>} />
+          <Route path="/admin/maincategory/update/:id" element={<AdminRoute><AdminUpdateMainCategory /></AdminRoute>} />
+          <Route path="/admin/subcategory" element={<AdminRoute><AdminSubCategory /></AdminRoute>} />
+          <Route path="/admin/subcategory/create" element={<AdminRoute><AdminCreateSubCategory /></AdminRoute>} />
+          <Route path="/admin/subcategory/update/:id" element={<AdminRoute><AdminUpdateSubCategory /></AdminRoute>} />
+          <Route path="/admin/brand" element={<AdminRoute><AdminBrand /></AdminRoute>} />
+          <Route path="/admin/brand/create" element={<AdminRoute><AdminCreateBrand /></AdminRoute>} />
+          <Route path="/admin/brand/update/:id" element={<AdminRoute><AdminUpdateBrand /></AdminRoute>} />
+          <Route path="/admin/testimonials" element={<AdminRoute><AdminTestimonial /></AdminRoute>} />
+          <Route path="/admin/testimonials/create" element={<AdminRoute><AdminCreateTestimonial /></AdminRoute>} />
+          <Route path="/admin/testimonials/update/:id" element={<AdminRoute><AdminUpdateTestimonial /></AdminRoute>} />
+          <Route path="/admin/product" element={<AdminRoute><AdminProduct /></AdminRoute>} />
+          <Route path="/admin/product/create" element={<AdminRoute><AdminCreateProduct /></AdminRoute>} />
+          <Route path="/admin/product/update/:id" element={<AdminRoute><AdminUpdateProduct /></AdminRoute>} />
+          <Route path="/admin/trendytreverse" element={<AdminRoute><AdminTrendyTreverse /></AdminRoute>} />
+          <Route path="/admin/user" element={<AdminRoute><AdminUsers /></AdminRoute>} />
+          <Route path="/admin/checkouts" element={<AdminRoute><AdminCheckouts /></AdminRoute>} />
+          <Route path="/admin/contactus" element={<AdminRoute><AdminContactUs /></AdminRoute>} />
 
           <Route path="/*" element={<ErrorPage />} />
         </Routes>

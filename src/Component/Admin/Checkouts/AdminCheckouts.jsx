@@ -46,10 +46,19 @@ export default function AdminCheckouts() {
     }
   }
 
+  const STATUS_LABEL_MAP = {
+    pending: "Order is Placed",
+    processing: "Order is Processing",
+    shipped: "Order is Shipped",
+    delivered: "Order is Delivered",
+    cancelled: "Order is Cancelled",
+  };
+
   function handleStatusSave() {
     if (!editStatus) return;
-    dispatch(updateCheckout({ ...checkouts.find((c) => c.id === editStatus.id), status: editStatus.status }));
-    if (viewItem?.id === editStatus.id) setViewItem((v) => ({ ...v, status: editStatus.status }));
+    const base = checkouts.find((c) => c.id === editStatus.id);
+    dispatch(updateCheckout({ ...base, status: editStatus.status, orderStatus: STATUS_LABEL_MAP[editStatus.status] }));
+    if (viewItem?.id === editStatus.id) setViewItem((v) => ({ ...v, status: editStatus.status, orderStatus: STATUS_LABEL_MAP[editStatus.status] }));
     setEditStatus(null);
   }
 

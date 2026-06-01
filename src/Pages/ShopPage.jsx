@@ -42,7 +42,7 @@ export default function ShopPage() {
   }
 
   function applyFilter(mcVal, scVal, brVal, minVal = -1, maxVal = -1, sort = sortBy) {
-    let data = ProductStateData.filter((x) => x.active);
+    let data = ProductStateData.filter((x) => x && x.active);
     if (mcVal !== "All") data = data.filter((x) => x.maincategory === mcVal);
     if (scVal !== "All") data = data.filter((x) => x.subcategory === scVal);
     if (brVal !== "All") data = data.filter((x) => x.brand === brVal);
@@ -61,12 +61,13 @@ export default function ShopPage() {
     e.preventDefault();
     const data = ProductStateData.filter(
       (x) =>
-        x.name?.toLowerCase().includes(search) ||
+        x &&
+        (x.name?.toLowerCase().includes(search) ||
         x.maincategory?.toLowerCase() === search ||
         x.subcategory?.toLowerCase() === search ||
         x.brand?.toLowerCase() === search ||
         x.color?.toLowerCase() === search ||
-        x.description?.toLowerCase().includes(search)
+        x.description?.toLowerCase().includes(search))
     );
     setProduct(sortProducts(data, sortBy));
   }
@@ -77,12 +78,13 @@ export default function ShopPage() {
     else {
       const data = ProductStateData.filter(
         (x) =>
-          x.name?.toLowerCase().includes(search) ||
+          x &&
+          (x.name?.toLowerCase().includes(search) ||
           x.maincategory?.toLowerCase() === search ||
           x.subcategory?.toLowerCase() === search ||
           x.brand?.toLowerCase() === search ||
           x.color?.toLowerCase() === search ||
-          x.description?.toLowerCase().includes(search)
+          x.description?.toLowerCase().includes(search))
       );
       setProduct(sortProducts(data.filter((x) => x.finalPrice >= min && x.finalPrice <= max), sortBy));
     }
@@ -96,7 +98,7 @@ export default function ShopPage() {
   function clearFilters() {
     setMc("All"); setSc("All"); setBr("All");
     setMin(0); setMax(10000); setSearch("");
-    const data = ProductStateData.filter((x) => x.active);
+    const data = ProductStateData.filter((x) => x && x.active);
     setProduct(sortProducts(data, sortBy));
   }
 
@@ -127,7 +129,7 @@ export default function ShopPage() {
     const brVal = query.get("br") ?? "All";
     setMc(mcVal); setSc(scVal); setBr(brVal);
     setSearch("");
-    let data = ProductStateData.filter((x) => x.active);
+    let data = ProductStateData.filter((x) => x && x.active);
     if (mcVal !== "All") data = data.filter((x) => x.maincategory === mcVal);
     if (scVal !== "All") data = data.filter((x) => x.subcategory === scVal);
     if (brVal !== "All") data = data.filter((x) => x.brand === brVal);

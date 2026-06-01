@@ -211,6 +211,62 @@ export default function Home() {
       <Product />
       <BestSeller />
       <Facts />
+
+      {/* ── BRANDS STRIP ── */}
+      <section className="py-5 bg-white">
+        <div className="container">
+          <motion.div className="text-center mb-4"
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.5 }}>
+            <p className="text-uppercase fw-semibold mb-1" style={{ color: '#a78bfa', letterSpacing: '2px', fontSize: '0.8rem' }}>Trusted By</p>
+            <h2 className="fw-bold" style={{ fontSize: '1.8rem' }}>Our Brand Partners</h2>
+          </motion.div>
+          <div className="d-flex flex-wrap justify-content-center align-items-center gap-4">
+            {['Nike', 'Adidas', 'Zara', 'H&M', 'Puma', 'Levi\'s'].map((brand, i) => (
+              <motion.div key={i}
+                initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }} transition={{ duration: 0.3, delay: i * 0.07 }}
+                className="px-4 py-3 rounded-4 fw-bold"
+                style={{
+                  fontSize: '1.1rem', color: '#6b7280', border: '1.5px solid #e5e7eb',
+                  letterSpacing: '1px', transition: 'all .2s', cursor: 'default',
+                }}
+                whileHover={{ borderColor: '#a78bfa', color: '#7c3aed', scale: 1.05 }}>
+                {brand}
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── NEWSLETTER ── */}
+      <section className="py-5" style={{ background: 'linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)' }}>
+        <div className="container">
+          <motion.div className="row justify-content-center"
+            initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.6 }}>
+            <div className="col-lg-6 text-center text-white">
+              <span className="badge rounded-pill px-3 py-2 mb-3 d-inline-block"
+                style={{ background: 'rgba(167,139,250,0.2)', color: '#c4b5fd', border: '1px solid rgba(167,139,250,0.3)', letterSpacing: '1.5px', fontSize: '0.75rem' }}>
+                STAY IN THE LOOP
+              </span>
+              <h2 className="fw-bold mb-2" style={{ fontSize: '2rem' }}>Get Exclusive Deals</h2>
+              <p className="mb-4 opacity-75">Subscribe to our newsletter and be the first to know about new arrivals, sales, and style tips.</p>
+              <div className="d-flex gap-2 justify-content-center">
+                <input type="email" placeholder="Enter your email address"
+                  className="form-control rounded-pill px-4"
+                  style={{ maxWidth: '320px', border: 'none', background: 'rgba(255,255,255,0.1)', color: '#fff', outline: 'none' }} />
+                <button className="btn fw-semibold px-4 rounded-pill"
+                  style={{ background: 'linear-gradient(90deg,#a78bfa,#60a5fa)', color: '#fff', border: 'none', whiteSpace: 'nowrap' }}>
+                  Subscribe <i className="fas fa-paper-plane ms-1"></i>
+                </button>
+              </div>
+              <p className="mt-3 opacity-50" style={{ fontSize: '0.78rem' }}>No spam, unsubscribe anytime.</p>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       <Testimonials />
     </>
   )
