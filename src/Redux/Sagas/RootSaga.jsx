@@ -10,6 +10,7 @@ import wishlistSaga from "./WishlistSaga"
 import checkoutSaga from "./CheckoutSaga"
 import newsletterSaga from "./NewsletterSaga"
 import contactusSaga from "./ContactUsSaga"
+import userSaga from "./UserSaga"
 
 export default function* RootSaga() {
     yield all([
@@ -23,5 +24,6 @@ export default function* RootSaga() {
         checkoutSaga(),
         newsletterSaga(),
         contactusSaga(),
+        userSaga(),
     ])
 }

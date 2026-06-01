@@ -1,12 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-
-import HeroSection from "../../HeroSection";
 import Sidebar from "../../Sidebar";
 import formValidators from "../../Validator/formValidators";
 import imageValidators from "../../Validator/imageValidators";
-
 import { createProduct } from "../../../Redux/ActionCreators/ProductActionCreators";
 import { getMaincategory } from "../../../Redux/ActionCreators/MaincategoryActionCreators";
 import { getSubcategory } from "../../../Redux/ActionCreators/SubcategoryActionCreators";
@@ -14,400 +11,208 @@ import { getBrand } from "../../../Redux/ActionCreators/BrandActionCreators";
 
 var rte;
 export default function AdminCreateProduct() {
-  let refdiv = useRef(null);
+  const refdiv = useRef(null);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-  let [data, setData] = useState({
-    name: "",
-    maincategory: "",
-    subcategory: "",
-    brand: "",
-    color: "",
-    size: "",
-    basePrice: "",
-    discount: "",
-    finalPrice: "",
-    stock: true,
-    stockQuantity: "",
-    pic: [],
-    active: true,
+  const MaincategoryStateData = useSelector((state) => state.MaincategoryStateData);
+  const SubcategoryStateData = useSelector((state) => state.SubcategoryStateData);
+  const BrandStateData = useSelector((state) => state.BrandStateData);
+
+  const [data, setData] = useState({
+    name: "", maincategory: "", subcategory: "", brand: "",
+    color: "", size: "", basePrice: "", discount: "",
+    finalPrice: "", stock: true, stockQuantity: "", pic: [], active: true,
   });
 
-  let [errorMessage, setErrorMessage] = useState({
-    name: "Name Field is Mendetory",
-    pic: "Pic Field is Mandetory",
-    color: "Color Field is Mandetory",
-    size: "Size Field is Mandetory",
-    basePrice: "Base Price Field is Mandetory",
-    discount: "Discount Field is Mandetory",
-    stockQuantity: "Stock Quantity Field is Mandetory",
+  const [errors, setErrors] = useState({
+    name: "Name is required", pic: "Image is required", color: "Color is required",
+    size: "Size is required", basePrice: "Base price is required",
+    discount: "Discount is required", stockQuantity: "Stock quantity is required",
   });
 
-  let [show, setShow] = useState(false);
-  let navigate = useNavigate();
-
-  let dispatch = useDispatch();
-
-  let MaincategoryStateData = useSelector(
-    (state) => state.MaincategoryStateData
-  );
-  let SubcategoryStateData = useSelector((state) => state.SubcategoryStateData);
-  let BrandStateData = useSelector((state) => state.BrandStateData);
+  const [show, setShow] = useState(false);
 
   function getInputData(e) {
-    let name = e.target.name;
-    let value = e.target.files
+    const { name } = e.target;
+    const value = e.target.files
       ? Array.from(e.target.files).map((x) => "/product/" + x.name)
       : e.target.value;
     if (name !== "active") {
-      setErrorMessage((old) => {
-        return {
-          ...old,
-          [name]: e.target.files ? imageValidators(e) : formValidators(e),
-        };
-      });
+      setErrors((old) => ({ ...old, [name]: e.target.files ? imageValidators(e) : formValidators(e) }));
     }
-    setData((old) => {
-      return {
-        ...old,
-        [name]:
-          name === "active" || name === "stock"
-            ? value === "1"
-              ? true
-              : false
-            : value,
-      };
-    });
+    setData((old) => ({
+      ...old,
+      [name]: name === "active" || name === "stock" ? value === "1" : value,
+    }));
   }
+
   function postData(e) {
     e.preventDefault();
-    let error = Object.values(errorMessage).find((x) => x !== "");
-    if (error) setShow(true);
-    else {
-      // this line is used in both dummy server and real server if form has no file field
-
-      let stockQuantity = parseInt(data.stockQuantity);
-      let bp = parseInt(data.basePrice);
-      let discount = parseInt(data.discount);
-      let fp = parseInt(bp - (bp * discount) / 100);
-
-      dispatch(
-        createProduct({
-          ...data,
-          maincategory:
-            data.maincategory !== ""
-              ? data.maincategory
-              : MaincategoryStateData[0].name,
-          subcategory:
-            data.subcategory !== ""
-              ? data.subcategory
-              : SubcategoryStateData[0].name,
-          brand: data.brand !== "" ? data.brand : BrandStateData[0].name,
-          basePrice: bp,
-          discount: discount,
-          finalPrice: fp,
-          stockQuantity: stockQuantity,
-          description: rte.getHTMLCode(),
-        })
-      );
-
-      //but in case of real server and if form has file field
-      // var formData = new FormData()
-      // formData.append("name",data.name)
-      // formData.append("maincategory",data.maincategory !== "" ? data.maincategory : MaincategoryStateData[0].name)
-      // formData.append("subcategory", data.subcategory !== "" ? data.subcategory : SubcategoryStateData[0].name)
-      // formData.append("brand",data.brand !== "" ? data.brand : BrandStateData[0].name)
-      // formData.append("color",data.name)
-      // formData.append("size",data.name)
-      // formData.append("basePrice",bp)
-      // formData.append("discount",discount)
-      // formData.append("finalPrice",fp)
-      // formData.append("stock",data.stock)
-      // formData.append("stockQuantity",stockQuantity)
-      // formData.append("description",rte.getHTMLCode())
-      // formData.append("pic",data.pic)
-      // formData.append("active",data.active)
-      // dispatch(createProduct(formData))
-
-      navigate("/admin/product");
-    }
+    if (Object.values(errors).find((x) => x !== "")) { setShow(true); return; }
+    const bp = parseInt(data.basePrice);
+    const discount = parseInt(data.discount);
+    dispatch(createProduct({
+      ...data,
+      maincategory: data.maincategory || MaincategoryStateData[0]?.name,
+      subcategory: data.subcategory || SubcategoryStateData[0]?.name,
+      brand: data.brand || BrandStateData[0]?.name,
+      basePrice: bp, discount,
+      finalPrice: parseInt(bp - (bp * discount) / 100),
+      stockQuantity: parseInt(data.stockQuantity),
+      description: rte.getHTMLCode(),
+    }));
+    navigate("/admin/product");
   }
-  useEffect(() => {
-    rte = new window.RichTextEditor(refdiv.current);
-    rte.setHTMLCode("");
-  }, []);
 
-  useEffect(() => {
-    (() => {
-      dispatch(getMaincategory());
-    })();
-  }, [MaincategoryStateData.length]);
+  useEffect(() => { rte = new window.RichTextEditor(refdiv.current); rte.setHTMLCode(""); }, []);
+  useEffect(() => { dispatch(getMaincategory()); }, [MaincategoryStateData.length]);
+  useEffect(() => { dispatch(getSubcategory()); }, [SubcategoryStateData.length]);
+  useEffect(() => { dispatch(getBrand()); }, [BrandStateData.length]);
 
-  useEffect(() => {
-    (() => {
-      dispatch(getSubcategory());
-    })();
-  }, [SubcategoryStateData.length]);
+  const Field = ({ label, name, type = "text", placeholder }) => (
+    <div style={s.field}>
+      <label style={s.label}>{label}</label>
+      <input
+        type={type} name={name} onChange={getInputData} placeholder={placeholder}
+        style={{ ...s.input, ...(show && errors[name] ? s.inputError : {}) }}
+      />
+      {show && errors[name] && <span style={s.errText}>{errors[name]}</span>}
+    </div>
+  );
 
-  useEffect(() => {
-    (() => {
-      dispatch(getBrand());
-    })();
-  }, [BrandStateData.length]);
+  const Select = ({ label, name, options, value }) => (
+    <div style={s.field}>
+      <label style={s.label}>{label}</label>
+      <select name={name} onChange={getInputData} value={value} style={s.input}>
+        {options}
+      </select>
+    </div>
+  );
 
   return (
-    <>
-      <HeroSection title="Admin" />
-      <div className="container-fluid">
-        <div className="row">
-          <div className="col-md-3">
-            <Sidebar />
+    <div style={s.page}>
+      <div style={s.sidebar}><Sidebar /></div>
+      <div style={s.main}>
+        <div style={s.header}>
+          <div>
+            <h4 style={s.title}>Create Product</h4>
+            <p style={s.subtitle}>Fill in the details to add a new product</p>
           </div>
-          <div className="col-md-9">
-            <h5 className="text-light text-center bg-primary p-2">
-              Create Product{" "}
-              <Link
-                to="/admin/product"
-                className="fa fa-backward text-light float-end"
-              ></Link>
-            </h5>
-            <form onSubmit={postData}>
-              <div className="mb-3">
-                <label>Name*</label>
-                <input
-                  type="text"
-                  name="name"
-                  onChange={getInputData}
-                  className={`form-control border-3 ${
-                    show && errorMessage.name
-                      ? "border-danger"
-                      : "border-primary"
-                  }`}
-                  placeholder="Product Name"
-                />
-                {show && errorMessage.name ? (
-                  <p className="text-danger text-capitalize">
-                    {errorMessage.name}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="row">
-                <div className="col-md-3 col-sm-6 mb-3">
-                  <label>Maincategory*</label>
-                  <select
-                    name="maincategory"
-                    onChange={getInputData}
-                    className="form-select border-3 border-primary"
-                  >
-                    {MaincategoryStateData &&
-                      MaincategoryStateData.filter((x) => x.active).map(
-                        (item) => {
-                          return <option key={item.id}>{item.name}</option>;
-                        }
-                      )}
-                  </select>
-                </div>
-                <div className="col-md-3 col-sm-6 mb-3">
-                  <label>Subcategory*</label>
-                  <select
-                    name="subcategory"
-                    onChange={getInputData}
-                    className="form-select border-3 border-primary"
-                  >
-                    {SubcategoryStateData &&
-                      SubcategoryStateData.filter((x) => x.active).map(
-                        (item) => {
-                          return <option key={item.id}>{item.name}</option>;
-                        }
-                      )}
-                  </select>
-                </div>
-                <div className="col-md-3 col-sm-6 mb-3">
-                  <label>Brand*</label>
-                  <select
-                    name="brand"
-                    onChange={getInputData}
-                    className="form-select border-3 border-primary"
-                  >
-                    {BrandStateData &&
-                      BrandStateData.filter((x) => x.active).map((item) => {
-                        return <option key={item.id}>{item.name}</option>;
-                      })}
-                  </select>
-                </div>
-
-                <div className="col-md-3 col-sm-6 mb-3">
-                  <label>Stock*</label>
-                  <select
-                    name="stock"
-                    onChange={getInputData}
-                    className="form-select border-3 border-primary"
-                  >
-                    <option value="1">Yes</option>
-                    <option value="0">No</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="row">
-                <div className="col-md-6 mb-3">
-                  <label>Color*</label>
-                  <input
-                    type="text"
-                    name="color"
-                    onChange={getInputData}
-                    className={`form-control border-3 ${
-                      show && errorMessage.color
-                        ? "border-danger"
-                        : "border-primary"
-                    }`}
-                    placeholder="Product Color"
-                  />
-                  {show && errorMessage.color ? (
-                    <p className="text-danger text-capitalizr"></p>
-                  ) : null}
-                </div>
-                {data.maincategory.toLocaleLowerCase() !== "Electronics" && (
-                  <div className="col md-6 mb-3">
-                    <label>Size*</label>
-                    <input
-                      type="text"
-                      name="size"
-                      onChange={getInputData}
-                      className={`form-control border-3 ${
-                        show && errorMessage.size
-                          ? "border-danger"
-                          : "border-primary"
-                      }`}
-                      placeholder="Product Size"
-                    />
-                    {show && errorMessage.size ? (
-                      <p className="text-danger text-capitalize">
-                        {errorMessage.size}
-                      </p>
-                    ) : null}
-                  </div>
-                )}
-              </div>
-              <div className="row">
-                <div className="col-md-6 mb-3">
-                  <label>Base Price*</label>
-                  <input
-                    type="number"
-                    name="basePrice"
-                    onChange={getInputData}
-                    className={`form-control border-3 ${
-                      show && errorMessage.basePrice
-                        ? "border-danger"
-                        : "border-primary"
-                    }`}
-                    placeholder="Product Base Price"
-                  />
-                  {show && errorMessage.basePrice ? (
-                    <p className="text-danger text-capitalize">
-                      {errorMessage.basePrice}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="col-md-6 mb-3">
-                  <label>Discount*</label>
-                  <input
-                    type="number"
-                    name="discount"
-                    onChange={getInputData}
-                    className={`form-control border-3 ${
-                      show && errorMessage.discount
-                        ? "border-danger"
-                        : "border-primary"
-                    }`}
-                    placeholder="Product Discount"
-                  />
-                  {show && errorMessage.discount ? (
-                    <p className="text-danger text-capitalize">
-                      {errorMessage.discount}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-              <div className="mb-3">
-                <label>Description</label>
-                <div ref={refdiv}></div>
-              </div>
-              <div className="row">
-                <div className="col-md-6 mb-3">
-                  <label>Stock Quantity*</label>
-                  <input
-                    type="number"
-                    name="stockQuantity"
-                    onChange={getInputData}
-                    className={`form-control border-3 ${
-                      show && errorMessage.stockQuantity
-                        ? "border-danger"
-                        : "border-primary"
-                    }`}
-                    placeholder="Product Stock Quantity"
-                  />
-                  {show && errorMessage.stockQuantity ? (
-                    <p className="text-danger text-capitalize">
-                      {errorMessage.stockQuantity}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="col-md-6 mb-3">
-                  <label>Pic*</label>
-                  <input
-                    type="file"
-                    name="pic"
-                    multiple
-                    onChange={getInputData}
-                    placeholder="Product Pic"
-                    className={`form-control border-3 ${
-                      show && errorMessage.pic
-                        ? "border-danger"
-                        : "border-primary"
-                    }`}
-                  />
-                  {show && errorMessage.pic ? (
-                    typeof errorMessage.pic === "string" ? (
-                      <p className="text-danger text-capitalize">
-                        {errorMessage.pic}
-                      </p>
-                    ) : (
-                      errorMessage.pic.map((item, index) => (
-                        <p className="text-danger text-capitalize" key={index}>
-                          {item}
-                        </p>
-                      ))
-                    )
-                  ) : null}
-                </div>
-              </div>
-              <div className="row">
-                <div className="col-md-6 mb-3">
-                  <label>Active*</label>
-                  <select
-                    name="active"
-                    onChange={getInputData}
-                    className="form-select border-3 border-primary"
-                  >
-                    <option value="1">Yes</option>
-                    <option value="0">No</option>
-                  </select>
-                </div>
-              </div>
-              <div className="mb-3">
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100 btn-color"
-                >
-                  Create
-                </button>
-              </div>
-            </form>
-          </div>
+          <Link to="/admin/product" style={s.backBtn}>
+            <i className="fa fa-arrow-left" style={{ marginRight: 8 }} />Back
+          </Link>
         </div>
+
+        <form onSubmit={postData}>
+          {/* Basic Info */}
+          <div style={s.card}>
+            <p style={s.sectionTitle}>Basic Information</p>
+            <Field label="Product Name *" name="name" placeholder="e.g. Nike Air Max 270" />
+            <div style={s.row}>
+              <Select label="Main Category *" name="maincategory"
+                options={MaincategoryStateData?.filter((x) => x.active).map((i) => <option key={i.id}>{i.name}</option>)} />
+              <Select label="Sub Category *" name="subcategory"
+                options={SubcategoryStateData?.filter((x) => x.active).map((i) => <option key={i.id}>{i.name}</option>)} />
+              <Select label="Brand *" name="brand"
+                options={BrandStateData?.filter((x) => x.active).map((i) => <option key={i.id}>{i.name}</option>)} />
+            </div>
+            <div style={s.row}>
+              <Field label="Color *" name="color" placeholder="e.g. Red, Blue" />
+              {data.maincategory.toLowerCase() !== "electronics" && (
+                <Field label="Size *" name="size" placeholder="e.g. S, M, L, XL" />
+              )}
+            </div>
+          </div>
+
+          {/* Pricing */}
+          <div style={s.card}>
+            <p style={s.sectionTitle}>Pricing & Stock</p>
+            <div style={s.row}>
+              <Field label="Base Price (₹) *" name="basePrice" type="number" placeholder="0" />
+              <Field label="Discount (%) *" name="discount" type="number" placeholder="0" />
+              <div style={s.field}>
+                <label style={s.label}>Final Price (₹)</label>
+                <input style={{ ...s.input, background: "#f8fafc", color: "#64748b" }}
+                  readOnly value={data.basePrice && data.discount
+                    ? Math.round(data.basePrice - (data.basePrice * data.discount) / 100) : ""} placeholder="Auto-calculated" />
+              </div>
+            </div>
+            <div style={s.row}>
+              <Field label="Stock Quantity *" name="stockQuantity" type="number" placeholder="0" />
+              <Select label="Stock Available *" name="stock" value={data.stock ? "1" : "0"}
+                options={[<option key="1" value="1">Yes</option>, <option key="0" value="0">No</option>]} />
+              <Select label="Active *" name="active" value={data.active ? "1" : "0"}
+                options={[<option key="1" value="1">Yes</option>, <option key="0" value="0">No</option>]} />
+            </div>
+          </div>
+
+          {/* Media */}
+          <div style={s.card}>
+            <p style={s.sectionTitle}>Product Images</p>
+            <div style={s.field}>
+              <label style={s.label}>Upload Images *</label>
+              <label style={s.fileLabel}>
+                <i className="fa fa-cloud-upload-alt" style={{ marginRight: 8, fontSize: 18 }} />
+                Click to upload product images
+                <input type="file" name="pic" multiple onChange={getInputData} style={{ display: "none" }} />
+              </label>
+              {data.pic.length > 0 && (
+                <p style={{ margin: "8px 0 0", fontSize: 13, color: "#64748b" }}>
+                  {data.pic.length} file(s) selected
+                </p>
+              )}
+              {show && errors.pic && <span style={s.errText}>{errors.pic}</span>}
+            </div>
+          </div>
+
+          {/* Description */}
+          <div style={s.card}>
+            <p style={s.sectionTitle}>Description</p>
+            <div ref={refdiv}></div>
+          </div>
+
+          <button type="submit" style={s.submitBtn}>
+            <i className="fa fa-plus" style={{ marginRight: 8 }} />Create Product
+          </button>
+        </form>
       </div>
-    </>
+    </div>
   );
 }
+
+const s = {
+  page: { display: "flex", minHeight: "100vh", background: "#f1f5f9" },
+  sidebar: { flexShrink: 0 },
+  main: { flex: 1, padding: "32px 28px", overflowY: "auto" },
+  header: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24 },
+  title: { margin: 0, fontWeight: 700, fontSize: 24, color: "#1e293b" },
+  subtitle: { margin: "4px 0 0", color: "#64748b", fontSize: 14 },
+  backBtn: {
+    display: "inline-flex", alignItems: "center", background: "#fff",
+    color: "#475569", padding: "10px 18px", borderRadius: 10, textDecoration: "none",
+    fontWeight: 600, fontSize: 14, border: "1.5px solid #e2e8f0",
+  },
+  card: { background: "#fff", borderRadius: 14, padding: "24px", marginBottom: 20, boxShadow: "0 1px 6px rgba(0,0,0,0.06)" },
+  sectionTitle: { margin: "0 0 18px", fontWeight: 700, fontSize: 15, color: "#1e293b", borderBottom: "1px solid #f1f5f9", paddingBottom: 12 },
+  row: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 },
+  field: { display: "flex", flexDirection: "column", marginBottom: 16 },
+  label: { fontSize: 13, fontWeight: 600, color: "#374151", marginBottom: 6 },
+  input: {
+    padding: "10px 14px", borderRadius: 8, border: "1.5px solid #e2e8f0",
+    fontSize: 14, outline: "none", background: "#fff", transition: "border 0.2s",
+  },
+  inputError: { border: "1.5px solid #ef4444" },
+  errText: { fontSize: 12, color: "#ef4444", marginTop: 4 },
+  fileLabel: {
+    display: "flex", alignItems: "center", justifyContent: "center",
+    padding: "28px", border: "2px dashed #e2e8f0", borderRadius: 10,
+    cursor: "pointer", color: "#64748b", fontSize: 14, fontWeight: 500,
+    background: "#f8fafc", transition: "border 0.2s",
+  },
+  submitBtn: {
+    width: "100%", padding: "14px", background: "#6366f1", color: "#fff",
+    border: "none", borderRadius: 10, fontWeight: 700, fontSize: 15,
+    cursor: "pointer", marginBottom: 32, boxShadow: "0 2px 8px rgba(99,102,241,0.35)",
+  },
+};

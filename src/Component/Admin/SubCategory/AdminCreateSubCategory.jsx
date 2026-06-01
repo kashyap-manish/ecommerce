@@ -1,122 +1,165 @@
 import React, { useState } from 'react'
-import HeroSection from '../../HeroSection'
 import Sidebar from '../../Sidebar'
 import { Link, useNavigate } from 'react-router-dom'
 import formValidators from '../../Validator/formValidators'
 import imageValidators from '../../Validator/imageValidators'
 
 export default function AdminCreateSubCategory() {
-
-    let [data, setData] = useState({
-        name: "",
-        pic: "",
-        active: true
-    })
-
-    let [errorMessage, setErrorMessage] = useState({
-        name: "Name Field is Mendetory",
-        pic: "Pic Field is Mandetory"
-    })
-
-    let [show, setShow] = useState(false)
-    let navigate = useNavigate()
+    const [data, setData] = useState({ name: "", pic: "", active: true })
+    const [errors, setErrors] = useState({ name: "Name is required", pic: "Image is required" })
+    const [preview, setPreview] = useState(null)
+    const [show, setShow] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const navigate = useNavigate()
 
     function getInputData(e) {
-        let name = e.target.name
-        let value = e.target.files ? "/subcategory/" + e.target.files[0].name : e.target.value
-        if (name !== "active") {
-            setErrorMessage((old) => {
-                return {
-                    ...old,
-                    [name]: e.target.files ? imageValidators(e) : formValidators(e)
-                }
-            })
-            setData((old) => {
-                return {
-                    ...old,
-                    [name]: name === "active" ? (value === "1" ? true : false) : value
-                }
-            })
+        const { name, files, value } = e.target
+        if (name === "active") {
+            setData(old => ({ ...old, active: value === "1" }))
+            return
+        }
+        setErrors(old => ({ ...old, [name]: files ? imageValidators(e) : formValidators(e) }))
+        if (files) {
+            setData(old => ({ ...old, pic: "/subcategory/" + files[0].name }))
+            setPreview(URL.createObjectURL(files[0]))
+        } else {
+            setData(old => ({ ...old, [name]: value }))
         }
     }
-        async function postData(e) {
-            e.preventDefault()
-            let error = Object.values(errorMessage).find((x) => x !== "")
-            if (error)
-                setShow(true)
 
-            else {
-                let response = await fetch(`${process.env.REACT_APP_SERVER}/subcategory`, {
-                    method: "GET",
-                    headers: {
-                        "content-type": "application/json"
-                    }
-                })
-                response = await response.json()
-                let item = response.find((x) => x.name.toLocaleLowerCase() === data.name.toLocaleLowerCase())
-                if (item) {
-                    setShow(true)
-                    setErrorMessage((old) => {
-                        return {
-                            ...old,
-                            "name": "Subcatergory us Already exists"
-                        }
-                    })
-                }
-                else {
-                    response = await fetch(`${process.env.REACT_APP_SERVER}/subcategory`, {
-                        method: "POST",
-                        headers: {
-                            "content-type": "application/json"
-                        },
-                        body: JSON.stringify(data)
-                    })
-                    response = await response.json()
-                    if (response)
-                        navigate("/admin/subcategory")
-                    else
-                        alert("Something Went Wrong")
-                }
-            }
+    async function postData(e) {
+        e.preventDefault()
+        const error = Object.values(errors).find(x => x !== "")
+        if (error) { setShow(true); return }
+
+        setLoading(true)
+        let res = await fetch(`${process.env.REACT_APP_SERVER}/subcategory`, {
+            headers: { "content-type": "application/json" }
+        })
+        res = await res.json()
+        const exists = res.find(x => x.name.toLowerCase() === data.name.toLowerCase())
+        if (exists) {
+            setErrors(old => ({ ...old, name: "Sub category already exists" }))
+            setShow(true)
+            setLoading(false)
+            return
         }
+        res = await fetch(`${process.env.REACT_APP_SERVER}/subcategory`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(data)
+        })
+        res = await res.json()
+        setLoading(false)
+        if (res) navigate("/admin/subcategory")
+        else alert("Something went wrong")
+    }
 
-        return (
-            <>
-                <HeroSection title="Admin" />
-                <div className="container-fluid">
-                    <div className="row">
-                        <div className="col-md-3">
-                            <Sidebar />
-                        </div>
-                        <div className="col-md-9">
-                            <h5 className='text-light text-center bg-primary p-2'>Create SubCategory <Link to="/admin/subcategory" className='fa fa-backward text-light float-end'></Link></h5>
-                            <form onSubmit={postData}>
-                                <div className="mb-3">
-                                    <label>Name*</label>
-                                    <input type="text" name="name" placeholder='SubCategory Name' onChange={getInputData} className={`form-control border-3 ${show && errorMessage.name ? "border-danger" : "border-primary"}`} />
-                                    {show && errorMessage.name ? <p className='text-danger text-capitalize'>{errorMessage.name}</p> : null}
-                                </div>
-                                <div className="row">
-                                    <div className="col-md-6 mb-3">
-                                        <label>Pic*</label>
-                                        <input type="file" name="pic" onChange={getInputData} placeholder='SubCategory Pic' className={`form-control border-3 ${show && errorMessage.pic ? "border-danger" : "border-primary"}`} />
-                                        {show && errorMessage.pic ? <p className='text-danger text-capitalize'>{errorMessage.pic}</p> : null}
-                                    </div>
-                                    <div className="col-md-6 mb-3">
-                                        <label>Active*</label>
-                                        <select name="active" onChange={getInputData} className='form-select border-3' >
-                                            <option value="1">Yes</option>
-                                            <option value="0">No</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div className="mb-3">
-                                    <button type="submit" className='btn btn-primary w-100 btn-color'>Create</button>
-                                </div>
-                            </form>
-                        </div>
+    return (
+        <div style={s.page}>
+            <Sidebar />
+            <div style={s.main}>
+
+                <div style={s.header}>
+                    <div>
+                        <h4 style={s.title}>Create Sub Category</h4>
+                        <p style={s.subtitle}>Add a new subcategory to your store</p>
                     </div>
+                    <Link to="/admin/subcategory" style={s.backBtn}>
+                        <i className="fas fa-arrow-left" style={{ marginRight: 8 }} />
+                        Back
+                    </Link>
                 </div>
-            </>
-        )
-    }
+
+                <div style={s.card}>
+                    <form onSubmit={postData}>
+
+                        <div style={s.field}>
+                            <label style={s.label}>SubCategory Name <span style={s.req}>*</span></label>
+                            <input
+                                type="text"
+                                name="name"
+                                placeholder="e.g. Laptops"
+                                onChange={getInputData}
+                                style={{ ...s.input, ...(show && errors.name ? s.inputError : {}) }}
+                            />
+                            {show && errors.name && <p style={s.errText}><i className="fas fa-exclamation-circle" style={{ marginRight: 5 }} />{errors.name}</p>}
+                        </div>
+
+                        <div style={s.row}>
+                            <div style={{ flex: 1 }}>
+                                <label style={s.label}>Category Image <span style={s.req}>*</span></label>
+                                <label style={{ ...s.fileLabel, ...(show && errors.pic ? s.fileLabelError : {}) }}>
+                                    <i className="fas fa-cloud-upload-alt" style={{ fontSize: 22, color: '#aaa', marginBottom: 6 }} />
+                                    <span style={{ fontSize: 13, color: '#888' }}>
+                                        {data.pic ? data.pic.split("/").pop() : "Click to upload image"}
+                                    </span>
+                                    <input type="file" name="pic" accept="image/*" onChange={getInputData} style={{ display: 'none' }} />
+                                </label>
+                                {show && errors.pic && <p style={s.errText}><i className="fas fa-exclamation-circle" style={{ marginRight: 5 }} />{errors.pic}</p>}
+                            </div>
+
+                            <div style={s.previewBox}>
+                                {preview
+                                    ? <img src={preview} alt="preview" style={s.previewImg} />
+                                    : <div style={s.previewPlaceholder}>
+                                        <i className="fas fa-image" style={{ fontSize: 32, color: '#ccc' }} />
+                                        <span style={{ fontSize: 12, color: '#bbb', marginTop: 6 }}>Preview</span>
+                                      </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div style={s.field}>
+                            <label style={s.label}>Status <span style={s.req}>*</span></label>
+                            <div style={s.toggleRow}>
+                                {[{ val: "1", label: "Active" }, { val: "0", label: "Inactive" }].map(opt => (
+                                    <label key={opt.val} style={{ ...s.toggleOption, ...(String(data.active ? "1" : "0") === opt.val ? s.toggleSelected : {}) }}>
+                                        <input type="radio" name="active" value={opt.val} defaultChecked={opt.val === "1"} onChange={getInputData} style={{ display: 'none' }} />
+                                        <i className={`fas ${opt.val === "1" ? "fa-check-circle" : "fa-times-circle"}`} style={{ marginRight: 6 }} />
+                                        {opt.label}
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+
+                        <button type="submit" style={s.submitBtn} disabled={loading}>
+                            {loading
+                                ? <><i className="fas fa-spinner fa-spin" style={{ marginRight: 8 }} />Creating...</>
+                                : <><i className="fas fa-plus" style={{ marginRight: 8 }} />Create SubCategory</>
+                            }
+                        </button>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    )
+}
+
+const s = {
+    page:               { display: 'flex', minHeight: '100vh', background: '#f0f2f8' },
+    main:               { flex: 1, padding: '32px 28px' },
+    header:             { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 },
+    title:              { margin: 0, fontWeight: 700, fontSize: 22, color: '#1a1a2e' },
+    subtitle:           { margin: '4px 0 0', color: '#888', fontSize: 13 },
+    backBtn:            { display: 'flex', alignItems: 'center', background: '#1a1a2e', color: '#fff', padding: '10px 20px', borderRadius: 8, textDecoration: 'none', fontWeight: 600, fontSize: 14 },
+    card:               { background: '#fff', borderRadius: 14, boxShadow: '0 2px 20px rgba(0,0,0,0.07)', padding: '32px 28px', maxWidth: 700 },
+    field:              { marginBottom: 22 },
+    label:              { display: 'block', fontWeight: 600, fontSize: 13, color: '#444', marginBottom: 8 },
+    req:                { color: '#e94560' },
+    input:              { width: '100%', padding: '11px 14px', borderRadius: 8, border: '1.5px solid #dde', fontSize: 14, outline: 'none', boxSizing: 'border-box', transition: 'border .2s' },
+    inputError:         { border: '1.5px solid #e94560' },
+    errText:            { color: '#e94560', fontSize: 12, marginTop: 6, marginBottom: 0 },
+    row:                { display: 'flex', gap: 20, marginBottom: 22, alignItems: 'flex-start' },
+    fileLabel:          { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '2px dashed #dde', borderRadius: 10, padding: '24px 16px', cursor: 'pointer', transition: 'border .2s', width: '100%', boxSizing: 'border-box' },
+    fileLabelError:     { border: '2px dashed #e94560' },
+    previewBox:         { width: 130, height: 110, borderRadius: 10, overflow: 'hidden', border: '1.5px solid #eee', flexShrink: 0 },
+    previewImg:         { width: '100%', height: '100%', objectFit: 'cover' },
+    previewPlaceholder: { width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#fafafa' },
+    toggleRow:          { display: 'flex', gap: 12 },
+    toggleOption:       { display: 'flex', alignItems: 'center', padding: '10px 20px', borderRadius: 8, border: '1.5px solid #dde', cursor: 'pointer', fontSize: 14, fontWeight: 500, color: '#666', transition: 'all .2s' },
+    toggleSelected:     { border: '1.5px solid #1a1a2e', background: '#1a1a2e', color: '#fff' },
+    submitBtn:          { width: '100%', padding: '13px', background: '#e94560', color: '#fff', border: 'none', borderRadius: 9, fontWeight: 700, fontSize: 15, cursor: 'pointer', marginTop: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' },
+}

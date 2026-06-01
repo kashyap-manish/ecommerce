@@ -11,11 +11,7 @@ export default function CheckoutReducer(state = [], action) {
             return action.payload
 
         case UPDATE_CHECKOUT_RED:
-            let index = state.findIndex((x) => x.id === action.payload.id)
-            state[index].name = action.payload.name
-            state[index].pic = action.payload.pic
-            state[index].active = action.payload.active
-            return state
+            return state.map((x) => x.id === action.payload.id ? { ...x, ...action.payload } : x)
 
         case DELETE_CHECKOUT_RED:
             return state.filter((x) => x.id !== action.payload.id)

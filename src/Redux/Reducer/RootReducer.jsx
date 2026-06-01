@@ -10,6 +10,7 @@ import WishlistReducer from "./WishlistReducer";
 import CheckoutReducer from "./CheckoutReducer";
 import NewsletterReducer from "./NewsletterReducer";
 import ContactUsReducer from "./ContactUsReducer";
+import UserReducer from "./UserReducer";
 
 export default combineReducers({
     MaincategoryStateData: MaincategoryReducer,
@@ -22,4 +23,5 @@ export default combineReducers({
     CheckoutStateData: CheckoutReducer,
     NewsletterStateData: NewsletterReducer,
     ContactUsStateData: ContactUsReducer,
+    UserStateData: UserReducer,
 })

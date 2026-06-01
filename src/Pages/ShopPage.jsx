@@ -12,330 +12,376 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
 
 export default function ShopPage() {
-  let [maincategory, setMaincategory] = useState([]);
-  let [subcategory, setSubcategory] = useState([]);
-  let [brand, setBrand] = useState([]);
-  let [product, setProduct] = useState([]);
+  const [maincategory, setMaincategory] = useState([]);
+  const [subcategory, setSubcategory] = useState([]);
+  const [brand, setBrand] = useState([]);
+  const [product, setProduct] = useState([]);
 
-  let [mc, setMc] = useState([]);
-  let [sc, setSc] = useState([]);
-  let [br, setBr] = useState([]);
+  const [mc, setMc] = useState("All");
+  const [sc, setSc] = useState("All");
+  const [br, setBr] = useState("All");
 
-  let [search, setSearch] = useState("");
+  const [search, setSearch] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [min, setMin] = useState(0);
+  const [max, setMax] = useState(10000);
+  const [sortBy, setSortBy] = useState("latest");
 
-  let [flag, setFlag] = useState(false);
+  const BrandStateData = useSelector((state) => state.BrandStateData);
+  const MaincategoryStateData = useSelector((state) => state.MaincategoryStateData);
+  const SubcategoryStateData = useSelector((state) => state.SubcategoryStateData);
+  const ProductStateData = useSelector((state) => state.ProductStateData);
 
-  let [min, setMin] = useState(0);
-  let [max, setMax] = useState(1000);
+  const dispatch = useDispatch();
+  const searchQuery = useLocation().search;
 
-  let BrandStateData = useSelector((state) => state.BrandStateData);
-  let MaincategoryStateData = useSelector(
-    (state) => state.MaincategoryStateData
-  );
-  let SubcategoryStateData = useSelector((state) => state.SubcategoryStateData);
-  let ProductStateData = useSelector((state) => state.ProductStateData);
-
-  let dispatch = useDispatch();
-  let searchQuery = useLocation().search;
-
-  function postPriceFilter(e) {
-    e.preventDefault();
-    if (search === "") applyFilter(mc, sc, br, min, max);
-    else postSearchPrice(min, max);
+  function sortProducts(data, sort) {
+    if (sort === "high") return [...data].sort((a, b) => b.finalPrice - a.finalPrice);
+    if (sort === "low") return [...data].sort((a, b) => a.finalPrice - b.finalPrice);
+    return data;
   }
 
-  function postSearchPrice(min, max) {
-    let data = ProductStateData.filter(
-      (x) =>
-        x.name?.toLocaleLowerCase().includes(search) ||
-        x.maincategory?.toLocaleLowerCase() === search ||
-        x.subcategory?.toLocaleLowerCase() === search ||
-        x.brand?.toLocaleLowerCase() === search ||
-        x.color?.toLocaleLowerCase() === search ||
-        x.description?.toLocaleLowerCase().includes(search)
-    );
-    setProduct(
-      data.filter((x) => x.final_price >= min && x.final_price <= max)
-    );
+  function applyFilter(mcVal, scVal, brVal, minVal = -1, maxVal = -1, sort = sortBy) {
+    let data = ProductStateData.filter((x) => x.active);
+    if (mcVal !== "All") data = data.filter((x) => x.maincategory === mcVal);
+    if (scVal !== "All") data = data.filter((x) => x.subcategory === scVal);
+    if (brVal !== "All") data = data.filter((x) => x.brand === brVal);
+    if (minVal !== -1 && maxVal !== -1)
+      data = data.filter((x) => x.finalPrice >= minVal && x.finalPrice <= maxVal);
+    setProduct(sortProducts(data, sort));
+  }
+
+  function setFilter(mcVal, scVal, brVal) {
+    setMc(mcVal); setSc(scVal); setBr(brVal);
+    setSearch("");
+    applyFilter(mcVal, scVal, brVal);
   }
 
   function postSearch(e) {
     e.preventDefault();
-    setProduct(
-      ProductStateData.filter(
-        (x) =>
-          x.name?.toLocaleLowerCase().includes(search) ||
-          x.maincategory?.toLocaleLowerCase() === search ||
-          x.subcategory?.toLocaleLowerCase() === search ||
-          x.brand?.toLocaleLowerCase() === search ||
-          x.color?.toLocaleLowerCase() === search ||
-          x.description?.toLocaleLowerCase().includes(search)
-      )
+    const data = ProductStateData.filter(
+      (x) =>
+        x.name?.toLowerCase().includes(search) ||
+        x.maincategory?.toLowerCase() === search ||
+        x.subcategory?.toLowerCase() === search ||
+        x.brand?.toLowerCase() === search ||
+        x.color?.toLowerCase() === search ||
+        x.description?.toLowerCase().includes(search)
     );
+    setProduct(sortProducts(data, sortBy));
   }
 
-  function applyFilter(mc, sc, br, min = -1, max = -1) {
-    let data = [];
-    // console.log(data);
-    if (mc === "All" && sc === "All" && br === "All")
-      data = ProductStateData.filter((x) => x.active);
-    else if (mc !== "All" && sc === "All" && br === "All")
-      data = ProductStateData.filter((x) => x.active && x.maincategory === mc);
-    else if (mc === "All" && sc !== "All" && br === "All")
-      data = ProductStateData.filter((x) => x.active && x.subcategory === sc);
-    else if (mc === "All" && sc === "All" && br !== "All")
-      data = ProductStateData.filter((x) => x.active && x.brand === br);
-    else if (mc !== "All" && sc !== "All" && br === "All")
-      data = ProductStateData.filter(
-        (x) => x.active && x.maincategory === mc && x.subcategory === sc
-      );
-    else if (mc !== "All" && sc === "All" && br !== "All")
-      data = ProductStateData.filter(
-        (x) => x.active && x.maincategory === mc && x.brand === br
-      );
-    else if (mc === "All" && sc !== "All" && br !== "All")
-      data = ProductStateData.filter(
-        (x) => x.active && x.brand === br && x.subcategory === sc
-      );
-    else
-      data = ProductStateData.filter(
+  function postPriceFilter(e) {
+    e.preventDefault();
+    if (search === "") applyFilter(mc, sc, br, min, max);
+    else {
+      const data = ProductStateData.filter(
         (x) =>
-          x.active &&
-          x.maincategory === mc &&
-          x.brand === br &&
-          x.subcategory === sc
+          x.name?.toLowerCase().includes(search) ||
+          x.maincategory?.toLowerCase() === search ||
+          x.subcategory?.toLowerCase() === search ||
+          x.brand?.toLowerCase() === search ||
+          x.color?.toLowerCase() === search ||
+          x.description?.toLowerCase().includes(search)
       );
-
-    if (min === -1 && max === -1) setProduct(data);
-    else
-      setProduct(
-        data.filter((x) => x.finalPrice >= min && x.finalPrice <= max)
-      );
+      setProduct(sortProducts(data.filter((x) => x.finalPrice >= min && x.finalPrice <= max), sortBy));
+    }
   }
 
-  function setFilter(mc, sc, br) {
-    setMc(mc);
-    setSc(sc);
-    setBr(br);
-    setSearch("");
-    applyFilter(mc, sc, br);
+  function handleSort(val) {
+    setSortBy(val);
+    setProduct((prev) => sortProducts([...prev], val));
+  }
+
+  function clearFilters() {
+    setMc("All"); setSc("All"); setBr("All");
+    setMin(0); setMax(10000); setSearch("");
+    const data = ProductStateData.filter((x) => x.active);
+    setProduct(sortProducts(data, sortBy));
   }
 
   useEffect(() => {
-    (() => {
-      dispatch(getMaincategory());
-      if (MaincategoryStateData)
-        setMaincategory(MaincategoryStateData.filter((x) => x.active));
-    })();
+    dispatch(getMaincategory());
+    if (MaincategoryStateData) setMaincategory(MaincategoryStateData.filter((x) => x.active));
   }, [MaincategoryStateData.length]);
 
   useEffect(() => {
-    (() => {
-      dispatch(getSubcategory());
-      if (SubcategoryStateData)
-        setSubcategory(SubcategoryStateData.filter((x) => x.active));
-    })();
+    dispatch(getSubcategory());
+    if (SubcategoryStateData) setSubcategory(SubcategoryStateData.filter((x) => x.active));
   }, [SubcategoryStateData.length]);
 
   useEffect(() => {
-    (() => {
-      dispatch(getBrand());
-      if (BrandStateData) setBrand(BrandStateData.filter((x) => x.active));
-    })();
+    dispatch(getBrand());
+    if (BrandStateData) setBrand(BrandStateData.filter((x) => x.active));
   }, [BrandStateData.length]);
 
   useEffect(() => {
-    (() => {
-      dispatch(getProduct());
-    })();
-  }, [ProductStateData.length]);
+    dispatch(getProduct());
+  }, []);
 
   useEffect(() => {
-    (() => {
-      let query = new URLSearchParams(searchQuery);
-      setFilter(
-        query.get("mc") ?? "All",
-        query.get("sc") ?? "All",
-        query.get("br") ?? "All"
-      );
-    })();
+    if (!ProductStateData.length) return;
+    const query = new URLSearchParams(searchQuery);
+    const mcVal = query.get("mc") ?? "All";
+    const scVal = query.get("sc") ?? "All";
+    const brVal = query.get("br") ?? "All";
+    setMc(mcVal); setSc(scVal); setBr(brVal);
+    setSearch("");
+    let data = ProductStateData.filter((x) => x.active);
+    if (mcVal !== "All") data = data.filter((x) => x.maincategory === mcVal);
+    if (scVal !== "All") data = data.filter((x) => x.subcategory === scVal);
+    if (brVal !== "All") data = data.filter((x) => x.brand === brVal);
+    setProduct(sortProducts(data, sortBy));
   }, [ProductStateData.length, searchQuery]);
 
-  useEffect(() => {
-    (() => {
-      dispatch(getProduct());
-      if (ProductStateData.length)
-        setProduct(ProductStateData.filter((x) => x.active));
-    })();
-  }, [ProductStateData.length]);
+  const isFiltered = mc !== "All" || sc !== "All" || br !== "All";
+
   return (
     <>
       <HeroSection title="Shop" />
-      <div className="container-fluid my-3">
-        <div className="row">
-          <div className="col-12 d-md-none mb-2">
-            <button
-              className="btn btn-primary w-100"
-              onClick={() => setFlag(!flag)}
-            >
-              <i className={`fa fa-${flag ? 'times' : 'filter'} me-2`}></i>
-              {flag ? 'Hide Filters' : 'Show Filters'}
-            </button>
-          </div>
-          <div className={`col-md-2 ${flag ? '' : 'd-none'} d-md-block`}>
-            <div className="list-group mb-3">
-              <Link
-                to={`/shop?mc=All&sc=${sc}&br=${br}`}
-                className="list-group-item list-group-item-action active"
-                aria-current="true"
-              >
-                Maincategory
-              </Link>
-              <Link
-                to={`/shop?mc="All"&sc=${sc}&br=${br}`}
-                className="list-group-item list-group-item-action"
-              >
-                All
-              </Link>
-              {maincategory.map((item) => {
-                return (
-                  <Link
+
+      <div className="container-fluid px-3 px-md-4 my-4">
+        {/* Mobile filter toggle */}
+        <div className="d-md-none mb-3">
+          <button
+            className="btn w-100 d-flex align-items-center justify-content-between"
+            style={{ background: "#2c3e50", color: "#fff", borderRadius: "10px", padding: "12px 18px" }}
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+          >
+            <span><i className="fa fa-sliders-h me-2"></i>Filters & Categories</span>
+            <i className={`fa fa-chevron-${sidebarOpen ? "up" : "down"}`}></i>
+          </button>
+        </div>
+
+        <div className="row g-4">
+          {/* ── Sidebar ── */}
+          <div className={`col-md-3 col-lg-2 ${sidebarOpen ? "" : "d-none"} d-md-block`}>
+            <div style={{ position: "sticky", top: "80px" }}>
+
+              {/* Clear filters */}
+              {isFiltered && (
+                <button
+                  className="btn btn-sm w-100 mb-3"
+                  style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: "8px" }}
+                  onClick={clearFilters}
+                >
+                  <i className="fa fa-times me-1"></i> Clear All Filters
+                </button>
+              )}
+
+              {/* Main Category */}
+              <FilterSection title="Category" icon="fa-th-large">
+                <FilterItem
+                  label="All"
+                  active={mc === "All"}
+                  to={`/shop?mc=All&sc=${sc}&br=${br}`}
+                />
+                {maincategory.map((item) => (
+                  <FilterItem
                     key={item.id}
+                    label={item.name}
+                    active={mc === item.name}
                     to={`/shop?mc=${item.name}&sc=${sc}&br=${br}`}
-                    className="list-group-item list-group-item-action"
-                  >
-                    {item.name}
-                  </Link>
-                );
-              })}
-            </div>
-            <div className="list-group mb-3">
-              <Link
-                to={`/shop?mc=${mc}&sc=All&br${br}`}
-                className="list-group-item list-group-item-action active"
-                aria-current="true"
-              >
-                Subcategory
-              </Link>
-              <Link
-                to={`/shop?mc=${mc}&sc=All&br=${br}`}
-                className="list-group-item list-group-item-action"
-              >
-                All
-              </Link>
-              {subcategory.map((item) => {
-                return (
-                  <Link
+                  />
+                ))}
+              </FilterSection>
+
+              {/* Sub Category */}
+              <FilterSection title="Sub Category" icon="fa-list">
+                <FilterItem
+                  label="All"
+                  active={sc === "All"}
+                  to={`/shop?mc=${mc}&sc=All&br=${br}`}
+                />
+                {subcategory.map((item) => (
+                  <FilterItem
                     key={item.id}
-                    to={`/shop?mc=All$sc=${item.name}&br=${br}`}
-                    className="list-group-item list-group-item-action"
-                  >
-                    {item.name}
-                  </Link>
-                );
-              })}
-            </div>
-            <div className="list-group mb-3">
-              <Link
-                to={`/shop?mc=${mc}&sc=${sc}&br=All`}
-                className="list-group-item list-group-item-action active"
-                aria-current="true"
-              >
-                Brand
-              </Link>
-              <Link
-                to={`/shop?mc=${mc}&sc=${sc}&br=All`}
-                className="list-group-item list-group-item-action"
-              >
-                All
-              </Link>
-              {brand.map((item) => {
-                return (
-                  <Link
+                    label={item.name}
+                    active={sc === item.name}
+                    to={`/shop?mc=${mc}&sc=${item.name}&br=${br}`}
+                  />
+                ))}
+              </FilterSection>
+
+              {/* Brand */}
+              <FilterSection title="Brand" icon="fa-tag">
+                <FilterItem
+                  label="All"
+                  active={br === "All"}
+                  to={`/shop?mc=${mc}&sc=${sc}&br=All`}
+                />
+                {brand.map((item) => (
+                  <FilterItem
                     key={item.id}
-                    to={`/shop?mc=${mc}&sc=${sc}&br=All`}
-                    className="list-group-item list-group-item-action"
+                    label={item.name}
+                    active={br === item.name}
+                    to={`/shop?mc=${mc}&sc=${sc}&br=${item.name}`}
+                  />
+                ))}
+              </FilterSection>
+
+              {/* Price Range */}
+              <div className="mb-3" style={{ background: "#fff", borderRadius: "12px", padding: "16px", boxShadow: "0 2px 8px rgba(0,0,0,0.07)" }}>
+                <p className="fw-semibold mb-3" style={{ color: "#2c3e50", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                  <i className="fa fa-dollar-sign me-2" style={{ color: "#6366f1" }}></i>Price Range
+                </p>
+                <form onSubmit={postPriceFilter}>
+                  <div className="d-flex gap-2 mb-2">
+                    <div className="flex-fill">
+                      <label className="form-label small text-muted mb-1">Min</label>
+                      <input
+                        type="number"
+                        className="form-control form-control-sm"
+                        style={{ borderRadius: "8px", border: "1.5px solid #e2e8f0" }}
+                        value={min}
+                        onChange={(e) => setMin(e.target.value)}
+                        placeholder="0"
+                      />
+                    </div>
+                    <div className="flex-fill">
+                      <label className="form-label small text-muted mb-1">Max</label>
+                      <input
+                        type="number"
+                        className="form-control form-control-sm"
+                        style={{ borderRadius: "8px", border: "1.5px solid #e2e8f0" }}
+                        value={max}
+                        onChange={(e) => setMax(e.target.value)}
+                        placeholder="10000"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    className="btn btn-sm w-100"
+                    style={{ background: "#6366f1", color: "#fff", borderRadius: "8px", border: "none" }}
                   >
-                    {item.name}
-                  </Link>
-                );
-              })}
+                    Apply
+                  </button>
+                </form>
+              </div>
+
             </div>
-            <div className="mb-3">
-              <h5 className="bg-primary text-center p-2 text-light">
-                Price Range
-              </h5>
-              <form onSubmit={postPriceFilter}>
-                <div className="row">
-                  <div className="col-md-6 mb-3">
-                    <label>Min Amount</label>
-                    <input
-                      type="number"
-                      name="min"
-                      onChange={(e) => setMin(e.target.value)}
-                      className="form-control border-3 border-primary"
-                      value={min}
-                      placeholder="Min Amount"
-                    />
-                  </div>
-                  <div className="col-md-6 mb-3">
-                    <label>Max Amount</label>
-                    <input
-                      type="number"
-                      name="max"
-                      onChange={(e) => setMax(e.target.value)}
-                      className="form-control border-3 border-primary"
-                      value={max}
-                      placeholder="Max Amount"
-                    />
-                  </div>
-                </div>
-                <div className="mb-3">
-                  <button type="submit" className="btn btn-primary w-100">
-                    Apply Filter
+          </div>
+
+          {/* ── Products Area ── */}
+          <div className="col-md-9 col-lg-10">
+
+            {/* Search + Sort bar */}
+            <div
+              className="d-flex flex-column flex-sm-row gap-2 align-items-sm-center justify-content-between mb-4 p-3"
+              style={{ background: "#fff", borderRadius: "12px", boxShadow: "0 2px 8px rgba(0,0,0,0.07)" }}
+            >
+              <form onSubmit={postSearch} className="flex-grow-1" style={{ maxWidth: "480px" }}>
+                <div className="input-group">
+                  <span className="input-group-text" style={{ background: "#f8fafc", border: "1.5px solid #e2e8f0", borderRight: "none", borderRadius: "10px 0 0 10px" }}>
+                    <i className="fa fa-search text-muted"></i>
+                  </span>
+                  <input
+                    type="search"
+                    className="form-control"
+                    style={{ border: "1.5px solid #e2e8f0", borderLeft: "none", borderRight: "none" }}
+                    placeholder="Search products, brands, categories..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value.toLowerCase())}
+                  />
+                  <button
+                    type="submit"
+                    className="btn"
+                    style={{ background: "#6366f1", color: "#fff", border: "none", borderRadius: "0 10px 10px 0" }}
+                  >
+                    Search
                   </button>
                 </div>
               </form>
-            </div>
-          </div>
-          <div className="col-md-10">
-            <div className="row">
-              <div className="col-md-9">
-                <form onSubmit={postSearch}>
-                  <div className="btn-group w-100">
-                    <input
-                      type="search"
-                      name="search"
-                      value={search}
-                      onChange={(e) =>
-                        setSearch(e.target.value.toLocaleLowerCase())
-                      }
-                      className="form-control border-3 border-primary"
-                      placeholder="Search Products by Name, Maincategory, Subcategory, Brand, Color, Description..."
-                    />
-                    <button type="submit" className="btn btn-primary">
-                      <i className="fa fa-search"></i>
-                    </button>
-                  </div>
-                </form>
-              </div>
-              <div className="col-md-3">
+
+              <div className="d-flex align-items-center gap-2">
+                <span className="text-muted small text-nowrap">
+                  <i className="fa fa-box me-1"></i>{product.length} products
+                </span>
                 <select
-                  name="sort"
-                  className="form-select border-3 border-primary"
-                  onChange={(e) => applyFilter(e.target.value)}
+                  className="form-select form-select-sm"
+                  style={{ borderRadius: "8px", border: "1.5px solid #e2e8f0", minWidth: "160px" }}
+                  value={sortBy}
+                  onChange={(e) => handleSort(e.target.value)}
                 >
-                  <option value="1">Latest</option>
-                  <option value="2">Price : High to Low</option>
-                  <option value="3">Price : Low to High</option>
+                  <option value="latest">Latest</option>
+                  <option value="high">Price: High to Low</option>
+                  <option value="low">Price: Low to High</option>
                 </select>
               </div>
             </div>
-            <Product />
+
+            {/* Active filter chips */}
+            {isFiltered && (
+              <div className="d-flex flex-wrap gap-2 mb-3">
+                {mc !== "All" && <FilterChip label={`Category: ${mc}`} onRemove={() => setFilter("All", sc, br)} />}
+                {sc !== "All" && <FilterChip label={`Sub: ${sc}`} onRemove={() => setFilter(mc, "All", br)} />}
+                {br !== "All" && <FilterChip label={`Brand: ${br}`} onRemove={() => setFilter(mc, sc, "All")} />}
+              </div>
+            )}
+
+            <Product data={product} />
           </div>
         </div>
       </div>
+
       <Testimonials />
     </>
+  );
+}
+
+function FilterSection({ title, icon, children }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="mb-3" style={{ background: "#fff", borderRadius: "12px", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.07)" }}>
+      <button
+        className="btn w-100 d-flex align-items-center justify-content-between px-3 py-2"
+        style={{ background: "none", border: "none", borderBottom: open ? "1px solid #f1f5f9" : "none" }}
+        onClick={() => setOpen(!open)}
+      >
+        <span className="fw-semibold" style={{ color: "#2c3e50", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+          <i className={`fa ${icon} me-2`} style={{ color: "#6366f1" }}></i>{title}
+        </span>
+        <i className={`fa fa-chevron-${open ? "up" : "down"} text-muted`} style={{ fontSize: "0.75rem" }}></i>
+      </button>
+      {open && <div className="py-1">{children}</div>}
+    </div>
+  );
+}
+
+function FilterItem({ label, active, to }) {
+  return (
+    <Link
+      to={to}
+      className="d-flex align-items-center px-3 py-2 text-decoration-none"
+      style={{
+        color: active ? "#6366f1" : "#4a5568",
+        background: active ? "#eef2ff" : "transparent",
+        fontWeight: active ? 600 : 400,
+        fontSize: "0.875rem",
+        transition: "background 0.15s",
+      }}
+    >
+      {active && <i className="fa fa-check-circle me-2" style={{ fontSize: "0.75rem", color: "#6366f1" }}></i>}
+      {!active && <i className="fa fa-circle me-2" style={{ fontSize: "0.75rem", color: "#cbd5e0" }}></i>}
+      {label}
+    </Link>
+  );
+}
+
+function FilterChip({ label, onRemove }) {
+  return (
+    <span
+      className="d-inline-flex align-items-center gap-1 px-3 py-1"
+      style={{ background: "#eef2ff", color: "#6366f1", borderRadius: "50px", fontSize: "0.8rem", fontWeight: 500 }}
+    >
+      {label}
+      <button
+        onClick={onRemove}
+        style={{ background: "none", border: "none", color: "#6366f1", padding: 0, lineHeight: 1, cursor: "pointer" }}
+      >
+        <i className="fa fa-times"></i>
+      </button>
+    </span>
   );
 }

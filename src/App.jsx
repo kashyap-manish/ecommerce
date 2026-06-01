@@ -33,13 +33,23 @@ import AdminUpdateTestimonial from './Component/Admin/Testimonial/AdminUpdateTes
 import AdminProduct from './Component/Admin/Product/AdminProduct'
 import AdminCreateProduct from './Component/Admin/Product/AdminCreateProduct'
 import AdminUpdateProduct from './Component/Admin/Product/AdminUpdateProduct'
+import AdminTrendyTreverse from './Component/Admin/TrendyTreverse/AdminTrendyTreverse'
+import AdminUsers from './Component/Admin/Users/AdminUsers'
+import AdminCheckouts from './Component/Admin/Checkouts/AdminCheckouts'
+import AdminContactUs from './Component/Admin/ContactUs/AdminContactUs'
+import UpdateProfile from "./Pages/UpdateProfile"
+import TermsAndConditions from './Pages/TermsAndConditions'
+import PrivacyPolicy from './Pages/PrivacyPolicy'
+import CategoryPage from './Pages/CategoryPage'
+import { useLocation } from 'react-router-dom'
 
-export default function App() {
+function Layout() {
+  const { pathname } = useLocation()
+  const isAdmin = pathname.startsWith('/admin')
   return (
     <>
-      <BrowserRouter>
-        <Navbar />
-        <Routes>
+      {!isAdmin && <Navbar />}
+      <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<AboutUsPage />} />
@@ -47,7 +57,10 @@ export default function App() {
           <Route path="/shop" element={<ShopPage />} />
           <Route path="/testimonials" element={<TestimonialPage />} />
           <Route path="/contactus" element={<ContactUsPage />} />
+          <Route path='/terms' element={<TermsAndConditions/>}/>
+          <Route path='/policy' element={<PrivacyPolicy/>}/>
           <Route path="/product/:id" element={<SingleProductPage />} />
+          <Route path="/category/:name" element={<CategoryPage />} />
 
           {/* Ecommerce Routes */}
           <Route path="/cart" element={<CartPage />} />
@@ -56,6 +69,7 @@ export default function App() {
           <Route path="/orders" element={<OrdersPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/update-profile" element={<UpdateProfile />} />
 
           {/* Admin Routes */}
           <Route path="/admin" element={<AdminHome />} />
@@ -74,11 +88,22 @@ export default function App() {
           <Route path="/admin/product" element={<AdminProduct />} />
           <Route path="/admin/product/create" element={<AdminCreateProduct />} />
           <Route path="/admin/product/update/:id" element={<AdminUpdateProduct />} />
+          <Route path="/admin/trendytreverse" element={<AdminTrendyTreverse />} />
+          <Route path="/admin/user" element={<AdminUsers />} />
+          <Route path="/admin/checkouts" element={<AdminCheckouts />} />
+          <Route path="/admin/contactus" element={<AdminContactUs />} />
 
           <Route path="/*" element={<ErrorPage />} />
         </Routes>
-        <Footer />
-      </BrowserRouter>
+      {!isAdmin && <Footer />}
     </>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Layout />
+    </BrowserRouter>
   )
 }

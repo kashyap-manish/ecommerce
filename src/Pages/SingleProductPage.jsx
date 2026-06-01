@@ -188,22 +188,19 @@ export default function SingleProductPage() {
                 <span className="visually-hidden">Next</span>
               </button>
             </div>
-            <div
-              className={`d-flex ${
-                data.pic.length ? "" : "justify-content-between"
-              } my-3`}
-            >
+            <div className="d-flex flex-wrap my-3 product-thumbnails">
               {data.pic?.map((item, index) => {
                 return (
                   <img
                     key={index}
                     src={`${process.env.REACT_APP_SERVER}${item}`}
-                    height={100}
-                    width={100}
+                    height={80}
+                    width={80}
                     data-bs-target="#carouselExampleIndicators"
                     data-bs-slide-to={`${index}`}
                     aria-label={`Slide ${index + 1}`}
-                    className="d-block w-100 me-1"
+                    className="me-1 mb-1"
+                    style={{ objectFit: "cover", cursor: "pointer", border: "2px solid #dee2e6", borderRadius: 6 }}
                     alt="..."
                   />
                 );
@@ -247,7 +244,7 @@ export default function SingleProductPage() {
                 <tr>
                   <td colSpan={2}>
                     <div className="row">
-                      <div className="col-md-4 m-auto mb-3 col-4">
+                      <div className="col-12 col-md-4 m-auto mb-3">
                         <div className="btn-group w-100">
                           <button
                             className="btn btn-primary"
@@ -255,7 +252,7 @@ export default function SingleProductPage() {
                           >
                             <i className="fa fa-minus"></i>
                           </button>
-                          <h3 className="w-75 text-center">{qty}</h3>
+                          <span className="btn btn-light border fw-bold">{qty}</span>
                           <button
                             className="btn btn-primary"
                             onClick={() =>
@@ -266,19 +263,19 @@ export default function SingleProductPage() {
                           </button>
                         </div>
                       </div>
-                      <div className="col-md-8">
-                        <div className="btn-group w-100">
+                      <div className="col-12 col-md-8">
+                        <div className="d-flex flex-column flex-sm-row gap-2">
                           <button
-                            className="btn btn-primary"
+                            className="btn btn-primary flex-fill"
                             onClick={addToCart}
                           >
-                            <i className="fa fa-shopping-cart"></i> Add to Cart
+                            <i className="fa fa-shopping-cart me-1"></i> Add to Cart
                           </button>
                           <button
-                            className="btn btn-secondary"
+                            className="btn btn-secondary flex-fill"
                             onClick={addToWishlist}
                           >
-                            <i className="fa fa-heart"></i> Add to Wishlist
+                            <i className="fa fa-heart me-1"></i> Wishlist
                           </button>
                         </div>
                       </div>
